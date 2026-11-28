@@ -3,6 +3,14 @@
 Source repository of the [Speech-to-Phrase][docs] app for Home Assistant.
 Users install the app from the [official app repository][index].
 
+## Configuration
+
+The app has one option:
+
+| Option | Default | Description |
+|---|---|---|
+| `debug_logging` | `false` | Enable verbose debug logging. |
+
 ## Releases
 
 - Every push to `main` builds and publishes the image tagged `dev` and with the short commit SHA.
