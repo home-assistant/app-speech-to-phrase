@@ -7,16 +7,23 @@ cd /usr/src || exit 1
 
 flags=()
 
+# Reach the Home Assistant websocket API through the Supervisor: over its Unix
+# socket where it provides one (by way of the supervisor-proxy service), and
+# over TCP with the token otherwise
 if bashio::config.has_value 'hass_websocket_uri'; then
-   hass_websocket_uri="$(bashio::config 'hass_websocket_uri')"
+    hass_websocket_uri="$(bashio::config 'hass_websocket_uri')"
+elif bashio::var.has_value "${SUPERVISOR_SOCKET:-}"; then
+    hass_websocket_uri='ws://127.0.0.1:8098/core/websocket'
 else
-   hass_websocket_uri='ws://supervisor/core/websocket'
+    hass_websocket_uri='ws://supervisor/core/websocket'
 fi
 
+# On its socket the Supervisor knows the app and does not check the token,
+# but speech-to-phrase needs to be given one
 if bashio::config.has_value 'hass_token'; then
-   hass_token="$(bashio::config 'hass_token')"
+    hass_token="$(bashio::config 'hass_token')"
 else
-   hass_token="${SUPERVISOR_TOKEN}"
+    hass_token="${SUPERVISOR_TOKEN:-unused}"
 fi
 
 if bashio::config.true 'debug_logging'; then

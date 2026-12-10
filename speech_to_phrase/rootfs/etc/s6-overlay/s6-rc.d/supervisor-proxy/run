@@ -1,0 +1,18 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Forward a loopback port to the Supervisor's Unix socket
+#
+# speech-to-phrase can only reach the Home Assistant websocket API through a
+# network address, so this gives it one for the socket. Temporary: to be
+# removed once speech-to-phrase can connect to a Unix socket itself.
+# ==============================================================================
+if ! bashio::var.has_value "${SUPERVISOR_SOCKET:-}"; then
+    # Without a socket speech-to-phrase uses the Supervisor's TCP API
+    exec sleep infinity
+fi
+
+bashio::log.info "Forwarding 127.0.0.1:8098 to the Supervisor socket"
+exec socat \
+    TCP-LISTEN:8098,bind=127.0.0.1,fork,reuseaddr \
+    "UNIX-CONNECT:${SUPERVISOR_SOCKET}"
