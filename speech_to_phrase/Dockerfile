@@ -26,6 +26,7 @@ RUN \
         curl \
         libopenblas0 \
         libencode-perl \
+        socat \
     && curl --location --output - \
         "https://huggingface.co/datasets/rhasspy/rhasspy-speech/resolve/main/tools/rhasspy-speech_${TARGETARCH}.tar.gz?download=true" | \
         tar -C ./tools -xzf - \
